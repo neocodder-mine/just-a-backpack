@@ -117,7 +117,8 @@ final class BackpackControl extends Button {
         long elapsed = lastTabFrame == 0L ? 0L : now - lastTabFrame;
         lastTabFrame = now;
         float step = Math.min(elapsed, 50L) / TAB_ANIMATION_MS;
-        tabProgress = Mth.clamp(tabProgress + (isHovered() ? step : -step), 0.0F, 1.0F);
+        boolean expanded = active && isHoveredOrFocused();
+        tabProgress = Mth.clamp(tabProgress + (expanded ? step : -step), 0.0F, 1.0F);
         float eased = tabProgress * tabProgress * (3.0F - 2.0F * tabProgress);
         setWidth(Math.round(Mth.lerp(eased, TAB_ICON_WIDTH, expandedWidth)));
     }
