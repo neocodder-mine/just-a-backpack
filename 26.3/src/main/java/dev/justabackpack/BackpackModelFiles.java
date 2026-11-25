@@ -8,7 +8,6 @@ import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
@@ -31,7 +30,7 @@ final class BackpackModelFiles {
     private static final int MAX_TEXTURE_BYTES = 8 * 1024 * 1024;
     private static final Logger LOGGER = LogUtils.getLogger();
 
-    record Model(int id, String name, byte[] geometry, List<byte[]> textures) {
+    record Model(int id, String name, byte[] geometry, List<byte[]> textures, long pixels) {
         String path() {
             return "item/local_backpacks/" + id;
         }
@@ -72,7 +71,7 @@ final class BackpackModelFiles {
                                 || bytes + size > MAX_ASSET_BYTES) {
                             throw new IOException("model or total import budget exceeded");
                         }
-                        models.add(new Model(id, name, data.model(), data.textures()));
+                        models.add(new Model(id, name, data.model(), data.textures(), data.pixels()));
                         ids.add(id);
                         pixels += data.pixels();
                         bytes += size;
@@ -88,60 +87,49 @@ final class BackpackModelFiles {
         return List.copyOf(models);
     }
 
-    // The wire format contains only the normalized cube JSON and PNGs.
-    static byte[] encode(List<Model> models) throws IOException {
+    // Keep the leading count for compatibility with version 1 of the protocol.
+    static byte[] encode(Model model) throws IOException {
         var bytes = new ByteArrayOutputStream();
         try (var output = new DataOutputStream(bytes)) {
-            output.writeInt(models.size());
-            for (Model model : models) {
-                output.writeUTF(model.name());
-                writeBytes(output, model.geometry());
-                output.writeInt(model.textures().size());
-                for (byte[] texture : model.textures()) {
-                    writeBytes(output, texture);
-                }
+            output.writeInt(1);
+            output.writeUTF(model.name());
+            writeBytes(output, model.geometry());
+            output.writeInt(model.textures().size());
+            for (byte[] texture : model.textures()) {
+                writeBytes(output, texture);
             }
         }
         return bytes.toByteArray();
     }
 
-    static List<Model> decode(byte[] bytes) throws IOException {
+    static Model decode(byte[] bytes) throws IOException {
         if (bytes.length > MAX_TRANSFER_BYTES) {
             throw new IOException("model transfer is too large");
         }
         try (var input = new DataInputStream(new ByteArrayInputStream(bytes))) {
-            int count = checkedCount(input.readInt(), MAX_MODELS);
-            List<Model> models = new ArrayList<>(count);
-            var ids = new HashSet<Integer>();
+            if (input.readInt() != 1) {
+                throw new IOException("expected one backpack model");
+            }
+
+            String name = input.readUTF();
+            int id = idFor(name);
+            byte[] geometry = readBytes(input, MAX_MODEL_BYTES);
+            int textureCount = checkedCount(input.readInt(), BlockbenchBackpack.MAX_TEXTURES);
+            List<byte[]> textures = new ArrayList<>(textureCount);
             long pixels = 0;
-            for (int i = 0; i < count; i++) {
-                String name = input.readUTF();
-                int id = idFor(name);
-                if (!ids.add(id)) {
-                    throw new IOException("duplicate model ID");
-                }
-                byte[] geometry = readBytes(input, MAX_MODEL_BYTES);
-                int textureCount = checkedCount(input.readInt(), 16);
-                List<byte[]> textures = new ArrayList<>(textureCount);
-                for (int j = 0; j < textureCount; j++) {
-                    byte[] texture = readBytes(input, MAX_TEXTURE_BYTES);
-                    pixels += BlockbenchBackpack.validatePng(texture, MAX_PIXELS - pixels);
-                    textures.add(texture);
-                }
-                models.add(new Model(id, name, geometry, List.copyOf(textures)));
+            for (int i = 0; i < textureCount; i++) {
+                byte[] texture = readBytes(input, MAX_TEXTURE_BYTES);
+                pixels += BlockbenchBackpack.validatePng(texture, BlockbenchBackpack.MAX_MODEL_PIXELS - pixels);
+                textures.add(texture);
             }
             if (input.available() != 0) {
                 throw new IOException("unexpected trailing model data");
             }
-            return List.copyOf(models);
-        }
-    }
 
-    static long pixelCount(Model model) {
-        return model.textures.stream().mapToLong(texture -> {
-            var png = ByteBuffer.wrap(texture);
-            return (long) png.getInt(16) * png.getInt(20);
-        }).sum();
+            var model = new Model(id, name, geometry, List.copyOf(textures), pixels);
+            BlockbenchBackpack.validateGeometry(model);
+            return model;
+        }
     }
 
     private static int idFor(String name) throws IOException {

@@ -25,7 +25,8 @@ import net.minecraft.util.GsonHelper;
 final class BlockbenchBackpack {
     private static final int MAX_FILE_BYTES = 8 * 1024 * 1024;
     private static final int MAX_TEXTURE_SIZE = 1024;
-    private static final long MAX_MODEL_PIXELS = 4L * 1024 * 1024;
+    static final long MAX_MODEL_PIXELS = 4L * 1024 * 1024;
+    static final int MAX_TEXTURES = 16;
     private static final String PNG_PREFIX = "data:image/png;base64,";
     private static final List<String> DIRECTIONS = List.of("north", "south", "east", "west", "up", "down");
 
@@ -45,7 +46,6 @@ final class BlockbenchBackpack {
         var reader = new InputStreamReader(new ByteArrayInputStream(bytes), StandardCharsets.UTF_8);
         JsonObject project = JsonParser.parseReader(reader).getAsJsonObject();
         String format = GsonHelper.getAsString(GsonHelper.getAsJsonObject(project, "meta"), "model_format");
-        // shortcut: vanilla 1.21.1 cuboids only; use a custom mesh loader if arbitrary geometry is needed.
         if (!format.equals("java_block") && !format.equals("free")) {
             throw new IOException("use a Java Block/Item or Generic Model project with cuboids");
         }
@@ -53,7 +53,7 @@ final class BlockbenchBackpack {
         float width = GsonHelper.getAsFloat(resolution, "width", 16);
         float height = GsonHelper.getAsFloat(resolution, "height", 16);
         JsonArray entries = GsonHelper.getAsJsonArray(project, "textures");
-        if (entries.isEmpty() || entries.size() > 16) {
+        if (entries.isEmpty() || entries.size() > MAX_TEXTURES) {
             throw new IOException("expected between 1 and 16 embedded PNG textures");
         }
 

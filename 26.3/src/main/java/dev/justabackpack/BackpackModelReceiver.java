@@ -117,12 +117,11 @@ public final class BackpackModelReceiver {
             return null;
         }
         try {
-            var models = BackpackModelFiles.decode(download.bytes);
-            if (models.size() != 1 || download.id >= 0 && models.getFirst().id() != download.id) {
+            var model = BackpackModelFiles.decode(download.bytes);
+            if (download.id >= 0 && model.id() != download.id) {
                 throw new IOException("wrong backpack model ID");
             }
-            var model = models.getFirst();
-            long pixels = BackpackModelFiles.pixelCount(model);
+            long pixels = model.pixels();
             if (current.pixels + pixels > BackpackModelNetwork.MAX_CLIENT_PIXELS) {
                 throw new IOException("backpack texture budget exceeded");
             }
@@ -166,7 +165,7 @@ public final class BackpackModelReceiver {
             return;
         }
         try {
-            byte[] bytes = BackpackModelFiles.encode(List.of(local));
+            byte[] bytes = BackpackModelFiles.encode(local);
             if (bytes.length <= BackpackModelNetwork.MAX_UPLOAD_BYTES) {
                 current.pending = new Pending(menu.containerId, localId, bytes);
             } else {

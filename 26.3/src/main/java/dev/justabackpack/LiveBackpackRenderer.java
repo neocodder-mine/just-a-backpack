@@ -55,7 +55,6 @@ final class LiveBackpackRenderer {
     }
 
     static Prepared prepare(int id, BackpackModelFiles.Model source) throws IOException {
-        BlockbenchBackpack.validateGeometry(source);
         Geometry geometry = parseGeometry(source);
         List<Part> parts = new ArrayList<>();
         try {

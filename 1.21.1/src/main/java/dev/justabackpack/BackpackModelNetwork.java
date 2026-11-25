@@ -72,7 +72,7 @@ public final class BackpackModelNetwork {
         reset();
         for (var model : BackpackModelFiles.load(BackpackModelFiles.folder())) {
             try {
-                assets.put(model.id(), new Asset(model.id(), null, BackpackModelFiles.encode(List.of(model)), null, 0));
+                assets.put(model.id(), new Asset(model.id(), null, BackpackModelFiles.encode(model), null, 0));
             } catch (IOException error) {
                 LogUtils.getLogger().warn("Could not serialize backpack model {}", model.name(), error);
             }
@@ -237,17 +237,15 @@ public final class BackpackModelNetwork {
 
     private static Asset validateUpload(UUID owner, int localId, byte[] data) {
         try {
-            var models = BackpackModelFiles.decode(data);
-            if (models.size() != 1 || models.getFirst().id() != localId) {
+            var model = BackpackModelFiles.decode(data);
+            if (model.id() != localId) {
                 return null;
             }
-            var model = models.getFirst();
-            BlockbenchBackpack.validateGeometry(model);
-            byte[] encoded = BackpackModelFiles.encode(List.of(model));
+            byte[] encoded = BackpackModelFiles.encode(model);
             var hash = Hashing.sha256().newHasher().putLong(owner.getMostSignificantBits())
                     .putLong(owner.getLeastSignificantBits()).putBytes(encoded).hash();
             int id = hash.asInt() | Integer.MIN_VALUE;
-            return new Asset(id, owner, encoded, hash.toString(), BackpackModelFiles.pixelCount(model));
+            return new Asset(id, owner, encoded, hash.toString(), model.pixels());
         } catch (IOException | RuntimeException error) {
             return null;
         }
