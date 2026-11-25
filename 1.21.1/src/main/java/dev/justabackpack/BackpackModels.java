@@ -72,11 +72,12 @@ public final class BackpackModels {
     }
 
     static Style resolve(int id) {
-        if (BackpackModelReceiver.multiplayer()) {
-            Style live = BackpackModelReceiver.style(id);
-            return live != null ? live : BUILT_INS_BY_ID.getOrDefault(id, STANDARD);
+        Style received = BackpackModelReceiver.style(id);
+        if (received != null) {
+            return received;
         }
-        return catalog.byId().getOrDefault(id, STANDARD);
+        var styles = BackpackModelReceiver.multiplayer() ? BUILT_INS_BY_ID : catalog.byId();
+        return styles.getOrDefault(id, STANDARD);
     }
 
     static int vanillaStyle(int id) {

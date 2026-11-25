@@ -106,13 +106,19 @@ public final class BackpackModelNetwork {
 
     @SubscribeEvent
     public static void joined(PlayerEvent.PlayerLoggedInEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player && !player.connection.getConnection().isMemoryConnection()
-                && player.connection.hasChannel(Download.TYPE) && player.connection.hasChannel(Options.TYPE)) {
-            Peer peer = new Peer(player);
-            peers.put(player.getUUID(), peer);
-            player.connection.send(new Options(ALLOW_UPLOADS.get() && player.connection.hasChannel(Upload.TYPE)
-                    && player.connection.hasChannel(Result.TYPE)));
-            assets.values().forEach(asset -> enqueue(peer, asset));
+        if (!(event.getEntity() instanceof ServerPlayer player)
+                || !player.connection.hasChannel(Download.TYPE) || !player.connection.hasChannel(Options.TYPE)) {
+            return;
+        }
+
+        boolean local = player.connection.getConnection().isMemoryConnection();
+        Peer peer = new Peer(player, local);
+        peers.put(player.getUUID(), peer);
+        boolean uploadsAllowed = !local && ALLOW_UPLOADS.get() && player.connection.hasChannel(Upload.TYPE)
+                && player.connection.hasChannel(Result.TYPE);
+        player.connection.send(new Options(uploadsAllowed));
+        for (Asset asset : assets.values()) {
+            enqueue(peer, asset);
         }
     }
 
@@ -120,7 +126,10 @@ public final class BackpackModelNetwork {
     public static void left(PlayerEvent.PlayerLoggedOutEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             UUID id = player.getUUID();
-            peers.remove(id);
+            Peer peer = peers.remove(id);
+            if (peer != null) {
+                deliveryQueue.remove(peer);
+            }
             uploads.remove(id);
             lastUpload.remove(id);
         }
@@ -161,6 +170,10 @@ public final class BackpackModelNetwork {
     }
 
     private static void enqueue(Peer peer, Asset asset) {
+        // The LAN host already loads the server's file-based models from disk.
+        if (peer.local && asset.owner == null) {
+            return;
+        }
         if (peer.waiting.isEmpty()) {
             deliveryQueue.addLast(peer);
         }
@@ -180,11 +193,15 @@ public final class BackpackModelNetwork {
             return;
         }
         UUID owner = player.getUUID();
+        Peer peer = peers.get(owner);
+        if (peer == null || peer.local) {
+            return;
+        }
         MinecraftServer server = player.server;
         UploadState state = uploads.get(owner);
         if (packet.offset == 0) {
             int now = server.getTickCount();
-            if (!ALLOW_UPLOADS.get() || !peers.containsKey(owner) || state != null
+            if (!ALLOW_UPLOADS.get() || state != null
                     || uploads.size() >= MAX_SIMULTANEOUS_UPLOADS || now - lastUpload.getOrDefault(owner, now - 40) < 40
                     || packet.localId < BackpackStyle.FIRST_CUSTOM_ID || packet.localId > BackpackStyle.MAX_ID
                     || packet.total <= 0 || packet.total > MAX_UPLOAD_BYTES
@@ -296,10 +313,14 @@ public final class BackpackModelNetwork {
 
     private static final class Peer {
         private final ServerPlayer player;
+        private final boolean local;
         private final ArrayDeque<Asset> waiting = new ArrayDeque<>();
         private int offset;
 
-        private Peer(ServerPlayer player) { this.player = player; }
+        private Peer(ServerPlayer player, boolean local) {
+            this.player = player;
+            this.local = local;
+        }
     }
 
     private static final class UploadState {
