@@ -16,12 +16,12 @@ final class BackpackMenu extends ChestMenu {
     private static final int ROWS = 3;
     private final ItemStack backpack;
     private final Supplier<ItemStack> source;
+    private final BackpackInventory contents;
     private final Runnable styleChanged;
     // Vanilla menu data packets carry signed shorts.
     private final DataSlot styleLow = DataSlot.standalone();
     private final DataSlot styleHigh = DataSlot.standalone();
     private boolean customizing;
-    private int selectionRevision;
 
     BackpackMenu(int id, Inventory inventory) {
         this(id, inventory, ItemStack.EMPTY, null);
@@ -34,6 +34,7 @@ final class BackpackMenu extends ChestMenu {
     BackpackMenu(int id, Inventory inventory, ItemStack backpack, Supplier<ItemStack> source,
             BackpackInventory contents, Runnable styleChanged) {
         super(JustABackpack.BACKPACK_MENU.get(), id, inventory, contents, ROWS);
+        this.contents = contents;
         this.styleChanged = styleChanged;
         this.backpack = backpack;
         this.source = source;
@@ -47,7 +48,7 @@ final class BackpackMenu extends ChestMenu {
     }
 
     int selectionRevision() {
-        return selectionRevision;
+        return contents.styleRevision;
     }
 
     private void syncStyle(int style) {
@@ -61,21 +62,24 @@ final class BackpackMenu extends ChestMenu {
 
     @Override
     public boolean clickMenuButton(Player player, int button) {
-        if (source == null || !stillValid(player) || !BackpackModelNetwork.canSelect(player, button)) {
+        if (source == null || !player.isAlive() || player.isSpectator() || !stillValid(player)
+                || !BackpackModelNetwork.canSelect(player, button)) {
             return false;
         }
         BackpackStyle.apply(backpack, button);
         syncStyle(button);
-        selectionRevision++;
+        contents.styleRevision++;
         styleChanged.run();
         return true;
     }
 
     @Override
     public void broadcastChanges() {
-        if (source != null && selectedStyle() != BackpackStyle.idOf(backpack)) {
-            syncStyle(BackpackStyle.idOf(backpack));
-            selectionRevision++;
+        if (source != null) {
+            int style = BackpackStyle.idOf(backpack);
+            if (selectedStyle() != style) {
+                syncStyle(style);
+            }
         }
         super.broadcastChanges();
     }
@@ -122,8 +126,9 @@ final class BackpackMenu extends ChestMenu {
 
     static final class BackpackInventory extends SimpleContainer {
         private final ItemStack backpack;
-
         private final Runnable contentsChanged;
+        // Placed backpacks share this inventory across everyone viewing them.
+        private int styleRevision;
 
         BackpackInventory(ItemStack backpack, Runnable contentsChanged) {
             super(ROWS * 9);

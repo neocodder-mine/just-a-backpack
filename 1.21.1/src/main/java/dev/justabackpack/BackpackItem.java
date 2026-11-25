@@ -54,7 +54,7 @@ final class BackpackItem extends BlockItem {
 
     static boolean open(ServerPlayer player, Supplier<ItemStack> source) {
         ItemStack backpack = source.get();
-        if (!backpack.is(JustABackpack.BACKPACK.get())) {
+        if (!player.isAlive() || player.isSpectator() || !backpack.is(JustABackpack.BACKPACK.get())) {
             return false;
         }
         return player.openMenu(new SimpleMenuProvider(

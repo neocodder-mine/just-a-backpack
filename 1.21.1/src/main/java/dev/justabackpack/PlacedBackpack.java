@@ -66,7 +66,8 @@ final class PlacedBackpack extends BlockEntity implements MenuProvider {
     @Override
     public BackpackMenu createMenu(int id, Inventory playerInventory, Player player) {
         return new BackpackMenu(id, playerInventory, stack,
-                () -> !isRemoved() && Container.stillValidBlockEntity(this, player) ? stack : ItemStack.EMPTY,
+                () -> player.level() == level && !isRemoved() && Container.stillValidBlockEntity(this, player)
+                        ? stack : ItemStack.EMPTY,
                 inventory, this::updateStyle);
     }
 
