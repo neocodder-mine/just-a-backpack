@@ -1,0 +1,10 @@
+{
+  "model": {
+    "type": "justabackpack:style",
+    "standard": "justabackpack:item/backpack_standard_mesh",
+    "styles": {
+      "2": "justabackpack:item/backpack_jo_39",
+      "3": "justabackpack:item/backpack_strawberry"
+    }
+  }
+}

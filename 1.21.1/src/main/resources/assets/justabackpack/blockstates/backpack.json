@@ -1,0 +1,6 @@
+{
+  "variants": {
+    "red_particles=false": { "model": "justabackpack:block/backpack" },
+    "red_particles=true": { "model": "justabackpack:block/backpack_red" }
+  }
+}

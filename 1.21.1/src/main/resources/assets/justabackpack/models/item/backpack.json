@@ -1,0 +1,7 @@
+{
+  "parent": "justabackpack:item/backpack_standard_mesh",
+  "overrides": [
+    { "predicate": { "justabackpack:style": 2 }, "model": "justabackpack:item/backpack_jo_39" },
+    { "predicate": { "justabackpack:style": 3 }, "model": "justabackpack:item/backpack_strawberry" }
+  ]
+}

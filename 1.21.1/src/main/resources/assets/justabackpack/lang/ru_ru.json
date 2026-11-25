@@ -1,0 +1,17 @@
+{
+  "item.justabackpack.backpack": "Рюкзак",
+  "key.categories.justabackpack": "Just a Backpack",
+  "key.justabackpack.open_backpack": "Открыть рюкзак",
+  "gui.justabackpack.customization": "Кастомизация",
+  "gui.justabackpack.model": "Модель",
+  "gui.justabackpack.style.standard": "Стандартный",
+  "gui.justabackpack.previous_models": "Предыдущие модели",
+  "gui.justabackpack.next_models": "Следующие модели",
+  "network.justabackpack.upload_failed": "Сервер не принял личную модель рюкзака.",
+  "gui.justabackpack.idea_author": "Автор идеи",
+  "gui.justabackpack.style.standard.description": "Создано нами, чтобы украсить вашу игру.",
+  "gui.justabackpack.style.jo_39": "JO-39",
+  "gui.justabackpack.style.jo_39.description": "Мы создали JO-39, чтобы показать нашу любовь!",
+  "gui.justabackpack.style.strawberry": "Клюбничка",
+  "gui.justabackpack.style.strawberry.description": "Twitch: https://www.twitch.tv/aspberry"
+}

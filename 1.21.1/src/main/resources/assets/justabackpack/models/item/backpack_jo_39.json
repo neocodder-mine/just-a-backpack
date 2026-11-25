@@ -1,0 +1,9 @@
+{
+  "parent": "justabackpack:item/backpack_standard",
+  "loader": "neoforge:obj",
+  "model": "justabackpack:models/item/backpack_jo_39.obj",
+  "automatic_culling": false,
+  "textures": {
+    "particle": "justabackpack:item/backpack_jo_39"
+  }
+}
