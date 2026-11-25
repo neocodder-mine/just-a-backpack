@@ -7,6 +7,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -48,9 +49,10 @@ public final class BackpackModels {
         return new Style(id, Component.translatable(key), false,
                 new Details(author, Component.translatable(key + ".description")));
     }
-    record Catalog(List<Style> styles, Map<Integer, Style> byId, Map<ResourceLocation, byte[]> resources) {}
 
-    private static class Startup {
+    private record Catalog(List<Style> styles, Map<Integer, Style> byId, Map<ResourceLocation, byte[]> resources) {}
+
+    private static final class Startup {
         private static final List<BackpackModelFiles.Model> MODELS = localModels(BackpackModelFiles.folder());
         private static final Catalog CATALOG = createCatalog(MODELS);
     }
@@ -119,13 +121,10 @@ public final class BackpackModels {
     }
 
     private static Catalog createCatalog(List<BackpackModelFiles.Model> local) {
-        var models = new LinkedHashMap<Integer, BackpackModelFiles.Model>();
-        local.forEach(model -> models.put(model.id(), model));
-
         Map<Integer, Style> styles = new LinkedHashMap<>();
         BUILT_INS.forEach(style -> styles.put(style.id(), style));
         Map<ResourceLocation, byte[]> resources = new LinkedHashMap<>();
-        for (var model : models.values()) {
+        for (var model : local) {
             resources.put(resource("models/" + model.path() + ".json"), model.geometry());
             for (int i = 0; i < model.textures().size(); i++) {
                 resources.put(resource("textures/" + model.path() + "/texture_" + i + ".png"), model.textures().get(i));
@@ -137,23 +136,24 @@ public final class BackpackModels {
             JsonObject model = new JsonObject();
             model.addProperty("parent", BASE_MODEL);
             JsonArray overrides = new JsonArray();
-            styles.keySet().stream().filter(id -> id != 0).sorted().forEach(id -> {
-                JsonObject predicate = new JsonObject();
-                predicate.addProperty(JustABackpack.MOD_ID + ":style", id);
-                JsonObject override = new JsonObject();
-                override.add("predicate", predicate);
-                String path = switch (id) {
-                    case BackpackStyle.JO_39_ID -> "item/backpack_jo_39";
-                    case BackpackStyle.STRAWBERRY_ID -> "item/backpack_strawberry";
-                    default -> models.get(id).path();
-                };
-                override.addProperty("model", resource(path).toString());
-                overrides.add(override);
-            });
+            overrides.add(overrideFor(BackpackStyle.JO_39_ID, "item/backpack_jo_39"));
+            overrides.add(overrideFor(BackpackStyle.STRAWBERRY_ID, "item/backpack_strawberry"));
+            // Vanilla checks thresholds from the end of the list.
+            local.stream().sorted(Comparator.comparingInt(BackpackModelFiles.Model::id))
+                    .forEach(asset -> overrides.add(overrideFor(asset.id(), asset.path())));
             model.add("overrides", overrides);
             resources.put(resource("models/item/backpack.json"), model.toString().getBytes(StandardCharsets.UTF_8));
         }
         return new Catalog(List.copyOf(styles.values()), Map.copyOf(styles), Map.copyOf(resources));
+    }
+
+    private static JsonObject overrideFor(int id, String path) {
+        JsonObject predicate = new JsonObject();
+        predicate.addProperty(JustABackpack.MOD_ID + ":style", id);
+        JsonObject override = new JsonObject();
+        override.add("predicate", predicate);
+        override.addProperty("model", resource(path).toString());
+        return override;
     }
 
     private static ResourceLocation resource(String path) {

@@ -46,9 +46,10 @@ public final class BackpackModels {
         return new Style(id, Component.translatable(key), false,
                 new Details(author, Component.translatable(key + ".description")));
     }
-    record Catalog(List<Style> styles, Map<Integer, Style> byId, Map<Identifier, byte[]> resources) {}
 
-    private static class Startup {
+    private record Catalog(List<Style> styles, Map<Integer, Style> byId, Map<Identifier, byte[]> resources) {}
+
+    private static final class Startup {
         private static final List<BackpackModelFiles.Model> MODELS = localModels(BackpackModelFiles.folder());
         private static final Catalog CATALOG = createCatalog(MODELS);
     }
@@ -117,13 +118,10 @@ public final class BackpackModels {
     }
 
     private static Catalog createCatalog(List<BackpackModelFiles.Model> local) {
-        var models = new LinkedHashMap<Integer, BackpackModelFiles.Model>();
-        local.forEach(model -> models.put(model.id(), model));
-
         Map<Integer, Style> styles = new LinkedHashMap<>();
         BUILT_INS.forEach(style -> styles.put(style.id(), style));
         Map<Identifier, byte[]> resources = new LinkedHashMap<>();
-        for (var model : models.values()) {
+        for (var model : local) {
             resources.put(resource("models/" + model.path() + ".json"), model.geometry());
             for (int i = 0; i < model.textures().size(); i++) {
                 resources.put(resource("textures/" + model.path() + "/texture_" + i + ".png"), model.textures().get(i));
@@ -138,7 +136,9 @@ public final class BackpackModels {
             JsonObject variants = new JsonObject();
             variants.addProperty(Integer.toString(BackpackStyle.JO_39_ID), JustABackpack.MOD_ID + ":item/backpack_jo_39");
             variants.addProperty(Integer.toString(BackpackStyle.STRAWBERRY_ID), JustABackpack.MOD_ID + ":item/backpack_strawberry");
-            models.forEach((id, asset) -> variants.addProperty(Integer.toString(id), resource(asset.path()).toString()));
+            for (var asset : local) {
+                variants.addProperty(Integer.toString(asset.id()), resource(asset.path()).toString());
+            }
             model.add("styles", variants);
             JsonObject item = new JsonObject();
             item.add("model", model);

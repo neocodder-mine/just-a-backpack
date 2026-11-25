@@ -66,7 +66,7 @@ final class LiveBackpackRenderer {
                     var size = new FrameSize(image.getWidth(), image.getHeight());
                     var contents = new SpriteContents(location, size, image);
                     var sprite = new TextureAtlasSprite(location, contents, size.width(), size.height(), 0, 0, 0) {};
-                    parts.add(new Part(location, image, sprite));
+                    parts.add(new Part(location, image, materialInfo(location, sprite)));
                 } catch (RuntimeException error) {
                     image.close();
                     throw error;
@@ -78,9 +78,8 @@ final class LiveBackpackRenderer {
                 for (var entry : cube.faces().entrySet()) {
                     var face = entry.getValue();
                     var part = parts.get(Integer.parseInt(face.texture().substring("#tex_".length())));
-                    var material = part.materialInfo();
                     builder.addUnculledFace(FaceBakery.bakeQuad(DIRECT, cube.from(), cube.to(),
-                            face.uvs(), face.rotation(), material, entry.getKey(),
+                            face.uvs(), face.rotation(), part.material(), entry.getKey(),
                             BlockModelRotation.IDENTITY, cube.rotation(), face.faceData()));
                 }
             }
@@ -110,7 +109,7 @@ final class LiveBackpackRenderer {
 
                 var standard = (BackpackItemModel) minecraft.getModelManager().getItemModel(BackpackItemModel.ID);
                 var effective = mergeTransforms(transforms, standard.standard().transforms());
-                var properties = new ModelRenderProperties(false, new Material.Baked(parts.getFirst().sprite, false), effective);
+                var properties = new ModelRenderProperties(false, new Material.Baked(parts.getFirst().material().sprite(), false), effective);
                 var model = new CuboidItemModelWrapper(List.of(), quads, properties, new Matrix4f());
                 return new Variant(new BackpackItemModel.Variant(model, quads, effective), List.copyOf(registered));
             } catch (RuntimeException error) {
@@ -145,17 +144,16 @@ final class LiveBackpackRenderer {
         }
     }
 
-    private record Part(Identifier location, NativeImage image, TextureAtlasSprite sprite) {
-        BakedQuad.MaterialInfo materialInfo() {
-            var transparency = sprite.transparency();
-            var vanilla = BakedQuad.MaterialInfo.of(new Material.Baked(sprite, false),
-                    transparency, -1, null, 0, false);
-            boolean translucent = transparency.hasTranslucent();
-            return new BakedQuad.MaterialInfo(sprite, vanilla.layer(),
-                    translucent ? RenderTypes.itemTranslucent(location) : RenderTypes.itemCutout(location),
-                    translucent ? RenderTypes.itemTranslucentGlint(location) : RenderTypes.itemCutoutGlint(location),
-                    translucent ? RenderTypes.itemTranslucentGlintSpecial(location) : RenderTypes.itemCutoutGlintSpecial(location),
-                    -1, null, 0, false);
-        }
+    private record Part(Identifier location, NativeImage image, BakedQuad.MaterialInfo material) {}
+
+    private static BakedQuad.MaterialInfo materialInfo(Identifier location, TextureAtlasSprite sprite) {
+        var transparency = sprite.transparency();
+        var vanilla = BakedQuad.MaterialInfo.of(new Material.Baked(sprite, false), transparency, -1, null, 0, false);
+        boolean translucent = transparency.hasTranslucent();
+        return new BakedQuad.MaterialInfo(sprite, vanilla.layer(),
+                translucent ? RenderTypes.itemTranslucent(location) : RenderTypes.itemCutout(location),
+                translucent ? RenderTypes.itemTranslucentGlint(location) : RenderTypes.itemCutoutGlint(location),
+                translucent ? RenderTypes.itemTranslucentGlintSpecial(location) : RenderTypes.itemCutoutGlintSpecial(location),
+                -1, null, 0, false);
     }
 }

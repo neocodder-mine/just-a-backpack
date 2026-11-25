@@ -91,16 +91,17 @@ public final class BackpackRecipeConfig {
             throw new IllegalArgumentException("pattern must have 1 to 3 rows");
         }
 
-        int width = pattern.get(0).getAsString().length();
+        int width = 0;
         var symbols = new LinkedHashSet<String>();
         for (var entry : pattern) {
             if (!entry.isJsonPrimitive() || !entry.getAsJsonPrimitive().isString()) {
                 throw new IllegalArgumentException("pattern rows must be strings");
             }
             String row = entry.getAsString();
-            if (width < 1 || width > 3 || row.length() != width) {
+            if (row.isEmpty() || row.length() > 3 || (width != 0 && row.length() != width)) {
                 throw new IllegalArgumentException("pattern rows must have the same width, from 1 to 3");
             }
+            width = row.length();
             for (int column = 0; column < width; column++) {
                 char symbol = row.charAt(column);
                 if (symbol != ' ') {

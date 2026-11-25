@@ -16,11 +16,12 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 final class PlacedBackpack extends BlockEntity implements MenuProvider {
-    private ItemStack stack = new ItemStack(JustABackpack.BACKPACK.get());
-    private BackpackMenu.BackpackInventory inventory = new BackpackMenu.BackpackInventory(stack, this::setChanged);
+    private ItemStack stack;
+    private BackpackMenu.BackpackInventory inventory;
 
     PlacedBackpack(BlockPos pos, BlockState state) {
         super(JustABackpack.BACKPACK_BLOCK_ENTITY.get(), pos, state);
+        setStack(new ItemStack(JustABackpack.BACKPACK.get()));
     }
 
     ItemStack stack() {

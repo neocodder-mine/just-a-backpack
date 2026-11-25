@@ -163,7 +163,7 @@ final class BlockbenchBackpack {
         }
     }
 
-    static JsonObject textureMap(String resourcePath, int count) {
+    private static JsonObject textureMap(String resourcePath, int count) {
         JsonObject textures = new JsonObject();
         for (int i = 0; i < count; i++) {
             textures.addProperty("tex_" + i, JustABackpack.MOD_ID + ":" + resourcePath + "/texture_" + i);
