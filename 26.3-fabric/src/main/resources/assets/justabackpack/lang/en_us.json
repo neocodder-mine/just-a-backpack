@@ -1,0 +1,17 @@
+{
+  "item.justabackpack.backpack": "Backpack",
+  "key.category.justabackpack.backpack": "Just a Backpack",
+  "key.justabackpack.open_backpack": "Open Backpack",
+  "gui.justabackpack.customization": "Customization",
+  "gui.justabackpack.model": "Model",
+  "gui.justabackpack.style.standard": "Standard",
+  "gui.justabackpack.previous_models": "Previous models",
+  "gui.justabackpack.next_models": "Next models",
+  "network.justabackpack.upload_failed": "The server could not accept the personal backpack model.",
+  "gui.justabackpack.idea_author": "Idea by",
+  "gui.justabackpack.style.standard.description": "Made by us to add style to your game.",
+  "gui.justabackpack.style.jo_39": "JO-39",
+  "gui.justabackpack.style.jo_39.description": "We created JO-39 to show our love!.",
+  "gui.justabackpack.style.strawberry": "Strawberry",
+  "gui.justabackpack.style.strawberry.description": "Twitch: https://www.twitch.tv/aspberry"
+}

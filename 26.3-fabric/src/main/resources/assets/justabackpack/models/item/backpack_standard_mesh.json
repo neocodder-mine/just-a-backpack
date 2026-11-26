@@ -1,0 +1,25 @@
+{
+  "parent": "justabackpack:item/backpack_standard",
+  "textures": {
+    "particle": "justabackpack:item/backpack"
+  },
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [
+        65,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        2.25,
+        0
+      ],
+      "scale": [
+        0.75,
+        0.75,
+        0.75
+      ]
+    }
+  }
+}

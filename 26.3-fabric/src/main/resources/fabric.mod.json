@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "justabackpack",
+  "version": "${version}",
+  "name": "Just a Backpack",
+  "description": "A wearable backpack with 27 storage slots and customizable models.",
+  "authors": ["MIRROR Studio"],
+  "license": "All Rights Reserved",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["dev.justabackpack.JustABackpack"],
+    "client": ["dev.justabackpack.BackpackClient"]
+  },
+  "accessWidener": "justabackpack.classtweaker",
+  "mixins": ["justabackpack.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.19.5",
+    "fabric-api": "*",
+    "minecraft": "26.3",
+    "java": ">=25",
+    "trinkets_updated": ">=4.2.1"
+  }
+}

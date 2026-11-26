@@ -1,0 +1,6 @@
+{
+  "parent": "justabackpack:item/backpack_standard",
+  "textures": {
+    "particle": "justabackpack:item/backpack_strawberry"
+  }
+}
