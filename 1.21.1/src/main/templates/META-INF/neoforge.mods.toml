@@ -28,3 +28,6 @@ type="required"
 versionRange="[${curios_version},)"
 ordering="NONE"
 side="BOTH"
+
+[modproperties."${mod_id}"."yumi:entrypoints"]
+"lambdynlights:initializer" = "dev.justabackpack.BackpackDynamicLights"

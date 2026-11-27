@@ -9,7 +9,8 @@
   "environment": "*",
   "entrypoints": {
     "main": ["dev.justabackpack.JustABackpack"],
-    "client": ["dev.justabackpack.BackpackClient"]
+    "client": ["dev.justabackpack.BackpackClient"],
+    "lambdynlights:initializer": ["dev.justabackpack.BackpackDynamicLights"]
   },
   "accessWidener": "justabackpack.classtweaker",
   "mixins": ["justabackpack.mixins.json"],

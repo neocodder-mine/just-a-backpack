@@ -10,6 +10,10 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
 repositories {
     maven {
+        url = 'https://maven.gegy.dev'
+        content { includeGroup 'dev.lambdaurora.lambdynamiclights' }
+    }
+    maven {
         name = 'Illusive Soulworks'
         url = 'https://maven.theillusivec4.top/'
         content {
@@ -19,6 +23,9 @@ repositories {
 }
 
 dependencies {
+    compileOnly('dev.lambdaurora.lambdynamiclights:lambdynamiclights-api:4.13.0+26.3') {
+        transitive = false
+    }
     compileOnly "top.theillusivec4.curios:curios-neoforge:${curios_version}:api"
     runtimeOnly "top.theillusivec4.curios:curios-neoforge:${curios_version}"
 }

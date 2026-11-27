@@ -14,7 +14,7 @@ import top.theillusivec4.curios.api.SlotResult;
 enum OpenBackpackPayload implements CustomPacketPayload {
     INSTANCE;
 
-    private static final String BACK_SLOT = "back";
+    static final String BACK_SLOT = "back";
     private static final Type<OpenBackpackPayload> TYPE =
             new Type<>(Identifier.fromNamespaceAndPath(JustABackpack.MOD_ID, "open_backpack"));
 

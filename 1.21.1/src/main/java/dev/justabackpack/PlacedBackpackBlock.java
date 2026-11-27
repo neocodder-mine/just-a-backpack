@@ -32,6 +32,7 @@ final class PlacedBackpackBlock extends BaseEntityBlock {
     private static final MapCodec<PlacedBackpackBlock> CODEC = simpleCodec(PlacedBackpackBlock::new);
     private static final VoxelShape SHAPE = Block.box(1, 0, 1, 15, 13, 15);
     private static final VoxelShape STRAWBERRY_SHAPE = Block.box(4, 0, 4, 12, 16, 12);
+    static final int STANDARD_LIGHT_LEVEL = 6;
     static final BooleanProperty LIT = BlockStateProperties.LIT;
     private static final BooleanProperty RED_PARTICLES = BooleanProperty.create("red_particles");
 

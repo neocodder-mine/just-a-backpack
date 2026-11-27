@@ -23,7 +23,7 @@ public final class JustABackpack implements ModInitializer {
 
     static final PlacedBackpackBlock BACKPACK_BLOCK = Registry.register(BuiltInRegistries.BLOCK, ID,
             new PlacedBackpackBlock(BlockBehaviour.Properties.of().strength(0.5F).sound(SoundType.WOOL)
-                    .noOcclusion().lightLevel(state -> state.getValue(PlacedBackpackBlock.LIT) ? 6 : 0)
+                    .noOcclusion().lightLevel(state -> state.getValue(PlacedBackpackBlock.LIT) ? PlacedBackpackBlock.STANDARD_LIGHT_LEVEL : 0)
                     .setId(ResourceKey.create(Registries.BLOCK, ID))));
     static final BlockEntityType<PlacedBackpack> BACKPACK_BLOCK_ENTITY = Registry.register(
             BuiltInRegistries.BLOCK_ENTITY_TYPE, ID, new BlockEntityType<>(PlacedBackpack::new, Set.of(BACKPACK_BLOCK)));

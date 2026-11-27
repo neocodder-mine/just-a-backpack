@@ -10,6 +10,10 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
 repositories {
     maven {
+        url = 'https://maven.gegy.dev'
+        content { includeGroup 'dev.lambdaurora.lambdynamiclights' }
+    }
+    maven {
         name = 'Illusive Soulworks'
         url = 'https://maven.theillusivec4.top/'
         content {
@@ -19,6 +23,12 @@ repositories {
 }
 
 dependencies {
+    def mappings = Attribute.of('net.minecraft.mappings', String)
+    attributesSchema { attribute(mappings) }
+    compileOnly('dev.lambdaurora.lambdynamiclights:lambdynamiclights-api:4.8.11+1.21.1') {
+        attributes { attribute(mappings, 'mojmap') }
+        transitive = false
+    }
     compileOnly "top.theillusivec4.curios:curios-neoforge:${curios_version}:api"
     runtimeOnly "top.theillusivec4.curios:curios-neoforge:${curios_version}"
 }
