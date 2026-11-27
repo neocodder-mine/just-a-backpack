@@ -3,6 +3,7 @@ package dev.justabackpack;
 import java.util.Set;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerBlockEntityEvents;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -22,7 +23,8 @@ public final class JustABackpack implements ModInitializer {
 
     static final PlacedBackpackBlock BACKPACK_BLOCK = Registry.register(BuiltInRegistries.BLOCK, ID,
             new PlacedBackpackBlock(BlockBehaviour.Properties.of().strength(0.5F).sound(SoundType.WOOL)
-                    .noOcclusion().setId(ResourceKey.create(Registries.BLOCK, ID))));
+                    .noOcclusion().lightLevel(state -> state.getValue(PlacedBackpackBlock.LIT) ? 6 : 0)
+                    .setId(ResourceKey.create(Registries.BLOCK, ID))));
     static final BlockEntityType<PlacedBackpack> BACKPACK_BLOCK_ENTITY = Registry.register(
             BuiltInRegistries.BLOCK_ENTITY_TYPE, ID, new BlockEntityType<>(PlacedBackpack::new, Set.of(BACKPACK_BLOCK)));
     static final Item BACKPACK = Registry.register(BuiltInRegistries.ITEM, ID,
@@ -35,6 +37,14 @@ public final class JustABackpack implements ModInitializer {
     public void onInitialize() {
         CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES)
                 .register(output -> output.accept(BACKPACK));
+        ServerBlockEntityEvents.BLOCK_ENTITY_LOAD.register((entity, level) -> {
+            if (entity instanceof PlacedBackpack backpack) {
+                var state = backpack.getBlockState();
+                if (PlacedBackpackBlock.styleState(state, backpack.stack()) != state) {
+                    level.scheduleTick(backpack.getBlockPos(), BACKPACK_BLOCK, 1);
+                }
+            }
+        });
         OpenBackpackPayload.register();
         BackpackModelNetwork.register();
     }

@@ -44,7 +44,7 @@ final class PlacedBackpack extends BlockEntity implements MenuProvider {
         setChanged();
         if (level instanceof ServerLevel server) {
             BlockState state = getBlockState();
-            BlockState updated = PlacedBackpackBlock.particleState(state, stack);
+            BlockState updated = PlacedBackpackBlock.styleState(state, stack);
             if (updated != state) {
                 server.setBlock(worldPosition, updated, Block.UPDATE_CLIENTS);
             } else {
