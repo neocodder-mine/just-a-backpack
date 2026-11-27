@@ -32,11 +32,12 @@ final class PlacedBackpackBlock extends BaseEntityBlock {
     private static final MapCodec<PlacedBackpackBlock> CODEC = simpleCodec(PlacedBackpackBlock::new);
     private static final VoxelShape SHAPE = Block.box(1, 0, 1, 15, 13, 15);
     private static final VoxelShape STRAWBERRY_SHAPE = Block.box(4, 0, 4, 12, 16, 12);
+    static final BooleanProperty LIT = BlockStateProperties.LIT;
     private static final BooleanProperty RED_PARTICLES = BooleanProperty.create("red_particles");
 
     PlacedBackpackBlock(Properties properties) {
         super(properties);
-        registerDefaultState(defaultBlockState().setValue(RED_PARTICLES, false));
+        registerDefaultState(defaultBlockState().setValue(RED_PARTICLES, false).setValue(LIT, false));
     }
 
     @Override
@@ -46,24 +47,25 @@ final class PlacedBackpackBlock extends BaseEntityBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, RED_PARTICLES);
+        builder.add(FACING, RED_PARTICLES, LIT);
     }
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        return particleState(defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite()),
+        return styleState(defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite()),
                 context.getItemInHand());
     }
 
-    static BlockState particleState(BlockState state, ItemStack stack) {
+    static BlockState styleState(BlockState state, ItemStack stack) {
         int style = BackpackStyle.idOf(stack);
-        return state.setValue(RED_PARTICLES, style == BackpackStyle.JO_39_ID || style == BackpackStyle.STRAWBERRY_ID);
+        return state.setValue(RED_PARTICLES, style == BackpackStyle.JO_39_ID || style == BackpackStyle.STRAWBERRY_ID)
+                .setValue(LIT, style == 0);
     }
 
     @Override
     protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (level.getBlockEntity(pos) instanceof PlacedBackpack backpack) {
-            BlockState updated = particleState(state, backpack.stack());
+            BlockState updated = styleState(state, backpack.stack());
             if (updated != state) {
                 level.setBlock(pos, updated, Block.UPDATE_CLIENTS);
             }

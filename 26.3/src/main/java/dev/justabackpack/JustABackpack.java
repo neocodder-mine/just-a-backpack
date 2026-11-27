@@ -25,7 +25,8 @@ public final class JustABackpack {
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(MOD_ID);
     static final DeferredHolder<Block, PlacedBackpackBlock> BACKPACK_BLOCK =
             BLOCKS.registerBlock("backpack", PlacedBackpackBlock::new,
-                    () -> BlockBehaviour.Properties.of().strength(0.5F).sound(SoundType.WOOL).noOcclusion());
+                    () -> BlockBehaviour.Properties.of().strength(0.5F).sound(SoundType.WOOL)
+                            .noOcclusion().lightLevel(state -> state.getValue(PlacedBackpackBlock.LIT) ? 6 : 0));
     private static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
             DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, MOD_ID);
     static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PlacedBackpack>> BACKPACK_BLOCK_ENTITY =
